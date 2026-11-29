@@ -90,22 +90,31 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// Mount existing Backend Routes
+// Mount routes on BOTH /api/* and /* so requests match regardless of rewrite prefix
 const restaurantsRouter = require('../backend/routes/restaurants');
 const reservationsRouter = require('../backend/routes/reservations');
 const authRouter = require('../backend/routes/auth');
 
 app.use('/api/restaurants', restaurantsRouter);
+app.use('/restaurants', restaurantsRouter);
+
 app.use('/api/reservations', reservationsRouter);
+app.use('/reservations', reservationsRouter);
+
 app.use('/api/auth', authRouter);
+app.use('/auth', authRouter);
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
+app.get(['/api/health', '/health'], (req, res) => {
   res.json({
     status: 'ok',
     environment: 'vercel-serverless',
     database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
   });
+});
+
+app.get(['/api', '/api/'], (req, res) => {
+  res.json({ status: 'API is running' });
 });
 
 module.exports = app;
